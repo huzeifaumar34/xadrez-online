@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "129360751460",
+    "project_id": "xadrez-online-1a568",
+    "storage_bucket": "xadrez-online-1a568.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:129360751460:android:74d6ec75bb8ac1cdace871",
+        "android_client_info": {
+          "package_name": "com.xadrez.online"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBggmi0ngrBBaMz8HELRwGUIjUf8xngZZ4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

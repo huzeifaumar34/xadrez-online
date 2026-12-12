@@ -11,13 +11,14 @@ Jogo de xadrez para Android, **somente online, 2 jogadores** (sem bot). Um jogad
 | Backend | Firebase: Authentication anônima + Firestore (fases 2+) |
 | Build | GitHub Actions (Gradle 8.9, JDK 17, AGP 8.5.2, Kotlin 2.0.20) |
 | Desenvolvimento | Debian no Termux + Git/GitHub |
-| minSdk / targetSdk | 24 / 34 |
+| minSdk / targetSdk | 26 / 34 |
 
 ## Estrutura
 
 ```
 xadrez-online/
 ├── PROJETO.md                      ← este arquivo
+├── app/google-services.json        ← config do Firebase (usado a partir da Fase 2)
 ├── .github/workflows/build.yml     ← roda testes e gera o APK
 ├── settings.gradle.kts, build.gradle.kts, gradle.properties
 └── app/
@@ -31,7 +32,7 @@ xadrez-online/
         │   │   ├── Position.kt         (regras, lances legais, FEN)
         │   │   └── Game.kt             (histórico, desfazer, fim de jogo)
         │   └── ui/
-        │       ├── BoardView.kt        ← tabuleiro
+        │       ├── BoardView.kt        ← tabuleiro de madeira + peças animadas
         │       └── GameScreen.kt       ← tela principal + diálogo de promoção
         └── test/java/com/xadrez/online/engine/
             ├── PerftTest.kt            ← valida o gerador de lances (valores oficiais)
@@ -56,6 +57,30 @@ xadrez-online/
 4. Instale no celular (permita "instalar apps de fontes desconhecidas").
 
 Não há `gradlew` no projeto: o Actions instala o Gradle 8.9 sozinho (`gradle/actions/setup-gradle`).
+
+## Assinatura do APK (keystore)
+
+Gerar **uma vez** no Termux (guarde o arquivo e as senhas; se perder, não dá para atualizar o app por cima):
+
+```bash
+pkg install openjdk-17
+keytool -genkeypair -v -keystore xadrez.jks -alias xadrez \
+  -keyalg RSA -keysize 2048 -validity 10000
+base64 -w0 xadrez.jks > xadrez.jks.b64
+```
+
+Cadastrar 4 **Secrets** no GitHub (repositório → Settings → Secrets and variables → Actions):
+
+| Secret | Valor |
+|---|---|
+| `KEYSTORE_BASE64` | conteúdo de `xadrez.jks.b64` |
+| `KEYSTORE_PASSWORD` | senha do keystore |
+| `KEY_ALIAS` | `xadrez` |
+| `KEY_PASSWORD` | senha da chave (a mesma do keystore, se você aceitou o padrão) |
+
+Com os Secrets, o Actions gera também o **`xadrez-online-release-apk`** (assinado). Ao criar uma tag `v*` (ex.: `git tag v0.2.0 && git push origin v0.2.0`) o APK vai para o **GitHub Releases**, com link de download para o seu amigo.
+
+Nunca faça commit do `.jks` (o `.gitignore` já bloqueia `*.jks`).
 
 ## Fases
 
@@ -82,7 +107,12 @@ salas/{id}
   resultado: null | "brancas" | "pretas" | "empate"
 ```
 
-## Estado atual (Fase 1)
+## Estado atual (Fase 1.1)
+
+- Visual: tabuleiro de madeira com moldura, peças com gradiente e sombra, fundo escuro.
+- Animação: as peças deslizam entre as casas (também no roque, en passant, desfazer e "Nova").
+- Ícone: torre de marfim sobre fundo xadrez de madeira (ícone adaptativo, exige Android 8+).
+- Assinatura via GitHub Actions (ver seção acima).
 
 - Toque numa peça para ver os lances possíveis (ponto = casa livre, anel = captura).
 - Último lance e rei em xeque ficam destacados.
